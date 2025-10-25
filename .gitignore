@@ -1,0 +1,29 @@
+# Node dependencies and logs
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Environment files (keep secrets out of Git)
+.env
+.env.*
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Coverage/temporary files
+coverage/
+tmp/
+
+# Note: drizzle migrations should be committed, so we do NOT ignore the drizzle/ folder
+
