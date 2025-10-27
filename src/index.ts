@@ -3,9 +3,11 @@ import {
   registerCommand,
   runCommand,
 } from "./commands/commands";
+import { handleFollow, handleFollowing, handleUnfollow } from "./commands/follow";
 import { handleAddFeed, handleFeeds, handlerAgg } from "./commands/rss";
 
 import { handleListUsers, handleRegisterUser, handleReset, handlerLogin, } from "./commands/users";
+import { middlewareLoggedIn } from "./login_middleware";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -24,8 +26,11 @@ async function main() {
   registerCommand(commandsRegistry,"reset",handleReset)
   registerCommand(commandsRegistry,"users",handleListUsers)
   registerCommand(commandsRegistry,"agg",handlerAgg);
-  registerCommand(commandsRegistry,"addfeed",handleAddFeed);
+  registerCommand(commandsRegistry,"addfeed",middlewareLoggedIn(handleAddFeed));
   registerCommand(commandsRegistry,"feeds",handleFeeds);
+  registerCommand(commandsRegistry,"follow",middlewareLoggedIn(handleFollow))
+  registerCommand(commandsRegistry,"following",middlewareLoggedIn(handleFollowing))
+  registerCommand(commandsRegistry,"unfollow",middlewareLoggedIn(handleUnfollow))
 
 
   try {

@@ -1,6 +1,7 @@
 import { Feed, feeds, users } from "src/schema";
 import { db } from "../db";
 import { firstOrUndefined } from "src/utils";
+import { eq } from "drizzle-orm";
 
 export async function createFeed(user_id:string,name:string,url:string):Promise<Feed> {
     const result = await db.insert(feeds).values({
@@ -13,6 +14,7 @@ export async function createFeed(user_id:string,name:string,url:string):Promise<
     if (!feed) {
         throw new Error("Failed to create feed: result is undefined");
     }
+    console.log("1: ",feed)
     return feed;
     
 }
@@ -24,4 +26,12 @@ export async function getAllFeeds() {
         }
     })
     return result
+}
+
+export async function getFeedByUrl(url:string) {
+    const result = await db.query.feeds.findFirst({
+        where: eq(feeds.url,url)
+        
+    })
+    return result;
 }

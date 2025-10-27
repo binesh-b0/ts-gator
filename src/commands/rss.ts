@@ -1,6 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { get } from "http";
 import { readConfig } from "src/config";
+import { createFeedFollow } from "src/lib/queries/feed_follows";
 import { createFeed, getAllFeeds } from "src/lib/queries/feeds";
 import { getUserByName } from "src/lib/queries/users";
 import { Feed, User } from "src/schema";
@@ -99,19 +100,15 @@ function printFeed(feed:Feed,user:User) {
     console.log("")
 }
 
-export async function handleAddFeed(_: string, ...args: string[]) {
+export async function handleAddFeed(_: string,user:User, ...args: string[]) {
     if(args.length!==2){
         throw new Error('usage: addfeed <name> <url>');
     }
     const name = args[0];
     const url = args[1];
 
-    const currentUserName = readConfig().currentUserName;
-    const user = await getUserByName(currentUserName);
-    if(!user){
-        throw new Error("Current user not found");
-    }
     const feed = await createFeed(user.id,name,url);
+    await createFeedFollow(user.id,feed.id);
     printFeed(feed,user);
 
 

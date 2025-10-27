@@ -27,3 +27,4 @@ tmp/
 
 # Note: drizzle migrations should be committed, so we do NOT ignore the drizzle/ folder
 
+drizzle/
