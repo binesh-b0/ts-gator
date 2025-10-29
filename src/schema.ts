@@ -25,6 +25,7 @@ export const feeds = pgTable("feeds", {
         .notNull()
         .defaultNow()
         .$onUpdateFn(() => new Date()),
+    lastFetchedAt: timestamp("last_fetched_at")
 })
 
 export const feed_follows = pgTable("feed_follows",{
@@ -40,6 +41,19 @@ export const feed_follows = pgTable("feed_follows",{
 })
 )
 
+export const posts = pgTable("posts", {
+    id:uuid('id').primaryKey().defaultRandom().notNull(),
+    createdAt:timestamp("created_at").notNull().defaultNow(),
+    updatedAt:timestamp('updated_at').notNull()
+        .defaultNow()
+        .$onUpdateFn(()=> new Date()),
+    title: text('title').notNull(),
+    url:text('url').unique().notNull(),
+    description:text('description'),
+    publishedAt:timestamp('published_at'),
+    feed_id:uuid('feed_id').notNull().references(() => feeds.id, { onDelete:'cascade'})
+})
+
 export const userRelations = relations(users, ({ many }) => ({
     feeds: many(feeds)
 }));
@@ -48,7 +62,7 @@ export const feedRelations = relations(feeds, ({ one }) => ({
     user: one(users, {
         fields: [feeds.user_id],
         references: [users.id]
-    })
+    }),
 }));
 
 export const feedFollowRelations = relations(feed_follows, ({ one }) => ({
@@ -60,4 +74,11 @@ export const feedFollowRelations = relations(feed_follows, ({ one }) => ({
         fields: [feed_follows.feed_id],
         references: [feeds.id]
     }),
+}));
+
+export const postRelations = relations(posts,({one}) => ({
+    feed: one(feeds,{
+        fields:[posts.feed_id],
+        references:[feeds.id]
+    })
 }));

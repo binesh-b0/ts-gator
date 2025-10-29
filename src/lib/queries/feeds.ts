@@ -1,7 +1,7 @@
 import { Feed, feeds, users } from "src/schema";
 import { db } from "../db";
 import { firstOrUndefined } from "src/utils";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export async function createFeed(user_id:string,name:string,url:string):Promise<Feed> {
     const result = await db.insert(feeds).values({
@@ -35,3 +35,23 @@ export async function getFeedByUrl(url:string) {
     })
     return result;
 }
+
+export async function markFeedFetched(feed_id:string) {
+    const currentTime = new Date();
+    const result = await db.update(feeds).set({
+        updatedAt:currentTime,
+        lastFetchedAt:currentTime
+    }).where(eq(feeds.id,feed_id));
+
+    return result;
+}
+
+export async function getNextFeedToFetch() {
+    const result: Feed[] = await db.query.feeds.findMany({
+        orderBy:[
+            sql`${feeds.lastFetchedAt} ASC NULLS FIRST`
+        ],
+        limit:1
+    });
+    return result[0];   
+    };

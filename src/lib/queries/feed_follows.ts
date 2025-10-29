@@ -27,6 +27,7 @@ export async function getFeedFollowsForUser(user_id:string) {
 
 export async function getFeedFollowById(feedFollowId:string) {
     const feedFollow = await db.query.feed_follows.findFirst({
+        where: eq(feed_follows.id, feedFollowId),
         with:{
             user:true,
             feed:true

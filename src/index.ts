@@ -4,7 +4,7 @@ import {
   runCommand,
 } from "./commands/commands";
 import { handleFollow, handleFollowing, handleUnfollow } from "./commands/follow";
-import { handleAddFeed, handleFeeds, handlerAgg } from "./commands/rss";
+import { handleAddFeed, handleBrowse, handleFeeds, handlerAgg } from "./commands/rss";
 
 import { handleListUsers, handleRegisterUser, handleReset, handlerLogin, } from "./commands/users";
 import { middlewareLoggedIn } from "./login_middleware";
@@ -31,6 +31,7 @@ async function main() {
   registerCommand(commandsRegistry,"follow",middlewareLoggedIn(handleFollow))
   registerCommand(commandsRegistry,"following",middlewareLoggedIn(handleFollowing))
   registerCommand(commandsRegistry,"unfollow",middlewareLoggedIn(handleUnfollow))
+  registerCommand(commandsRegistry,"browse",middlewareLoggedIn(handleBrowse))
 
 
   try {
